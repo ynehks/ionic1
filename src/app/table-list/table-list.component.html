@@ -1,0 +1,117 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <app-header [pageTitle]="pageTitle"></app-header>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding table-list-content">
+  <div class="header-container ion-text-center">
+    <h2>{{ 'TABLE_LIST.TITLE' | translate }}</h2>
+    <p>{{ 'TABLE_LIST.SUBTITLE' | translate }}</p>
+  </div>
+
+  <!-- Form row to add/clear -->
+  <ion-card class="glass-card form-card">
+    <ion-card-content>
+      <ion-grid>
+        <ion-row class="ion-align-items-center form-row">
+          <!-- Col 1: Name Input -->
+          <ion-col size="12" size-md="4" class="form-col">
+            <ion-item lines="none" class="custom-input-item">
+              <ion-label position="stacked">{{ 'TABLE_LIST.ITEM_NAME' | translate }}</ion-label>
+              <ion-input type="text" [(ngModel)]="name" placeholder="{{ 'TABLE_LIST.ENTER_NAME' | translate }}"></ion-input>
+            </ion-item>
+          </ion-col>
+
+          <!-- Col 2: Category Select -->
+          <ion-col size="12" size-md="3" class="form-col">
+            <ion-item lines="none" class="custom-input-item">
+              <ion-label position="stacked">{{ 'TABLE_LIST.CATEGORY' | translate }}</ion-label>
+              <ion-select [(ngModel)]="category" placeholder="{{ 'TABLE_LIST.SELECT_CATEGORY' | translate }}" okText="{{ 'FEED.SAVE' | translate }}" cancelText="{{ 'FEED.CANCEL' | translate }}">
+                <ion-select-option *ngFor="let cat of categories" [value]="cat">
+                  {{ 'TABLE_LIST.CAT_' + cat.toUpperCase() | translate }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+
+          <!-- Col 3: Price Input -->
+          <ion-col size="12" size-md="2" class="form-col">
+            <ion-item lines="none" class="custom-input-item">
+              <ion-label position="stacked">{{ 'TABLE_LIST.PRICE' | translate }}</ion-label>
+              <ion-input type="number" [(ngModel)]="price" min="0" placeholder="{{ 'TABLE_LIST.ENTER_PRICE' | translate }}"></ion-input>
+            </ion-item>
+          </ion-col>
+
+          <!-- Col 4: Buttons (Add and Clear) -->
+          <ion-col size="12" size-md="3" class="form-col button-group">
+            <ion-button color="success" expand="block" (click)="addItem()" class="action-btn add-btn">
+              <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+              {{ 'TABLE_LIST.ADD' | translate }}
+            </ion-button>
+            <ion-button color="medium" fill="outline" expand="block" (click)="clearForm()" class="action-btn clear-btn">
+              <ion-icon slot="start" name="brush-outline"></ion-icon>
+              {{ 'TABLE_LIST.CLEAR' | translate }}
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Interactive 3-column table -->
+  <ion-card class="glass-card data-card">
+    <ion-card-content class="no-padding">
+      <div class="table-responsive">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>{{ 'TABLE_LIST.ITEM_NAME' | translate }}</th>
+              <th>{{ 'TABLE_LIST.CATEGORY' | translate }}</th>
+              <th class="text-right">{{ 'TABLE_LIST.PRICE' | translate }}</th>
+              <th class="text-center">{{ 'TABLE_LIST.ACTIONS' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of items" class="table-row-animate">
+              <td class="font-semibold">{{ item.name }}</td>
+              <td>
+                <span class="category-badge" [ngClass]="item.category.toLowerCase()">
+                  {{ 'TABLE_LIST.CAT_' + item.category.toUpperCase() | translate }}
+                </span>
+              </td>
+              <td class="text-right font-mono price-val">${{ item.price | number:'1.2-2' }}</td>
+              <td class="text-center">
+                <ion-button fill="clear" color="danger" (click)="deleteItem(item.id)" class="delete-icon-btn">
+                  <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                </ion-button>
+              </td>
+            </tr>
+            <tr *ngIf="items.length === 0">
+              <td colspan="4" class="empty-state text-center">
+                <ion-icon name="file-tray-outline" class="empty-icon"></ion-icon>
+                <p>{{ 'TABLE_LIST.NO_DATA' | translate }}</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer calculations / Stats -->
+      <div class="table-summary-footer" *ngIf="items.length > 0">
+        <ion-grid>
+          <ion-row class="ion-justify-content-between ion-align-items-center">
+            <ion-col size="auto" class="footer-stat">
+              <span class="label">{{ 'TABLE_LIST.TOTAL_ITEMS' | translate }}:</span>
+              <span class="value">{{ items.length }}</span>
+            </ion-col>
+            <ion-col size="auto" class="footer-stat text-right">
+              <span class="label">{{ 'TABLE_LIST.TOTAL_SUM' | translate }}:</span>
+              <span class="value total-price">${{ getTotalPrice() | number:'1.2-2' }}</span>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</ion-content>
