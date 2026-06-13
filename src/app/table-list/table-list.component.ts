@@ -20,15 +20,20 @@ export class TableListComponent implements OnInit {
   // List data
   items: TableItem[] = [];
 
-  // Form bindings
+  // Form bindings (For adding item)
   name: string = "";
   category: string = "";
   price: number | null = null;
+
+  // New features: Search and Quick Memo
+  searchQuery: string = "";
+  memoText: string = "";
 
   // Categories list
   categories: string[] = ['Electronics', 'Food', 'Services', 'Utilities', 'Other'];
 
   private readonly STORAGE_KEY = 'ionic_table_list_items';
+  private readonly MEMO_STORAGE_KEY = 'ionic_table_list_memo';
 
   constructor(
     private translate: TranslateService,
@@ -41,6 +46,7 @@ export class TableListComponent implements OnInit {
       this.pageTitle = translated;
     });
     this.loadItems();
+    this.loadMemo();
   }
 
   loadItems() {
@@ -48,19 +54,42 @@ export class TableListComponent implements OnInit {
     if (saved) {
       this.items = JSON.parse(saved);
     } else {
-      // Default sample items
-      this.items = [
-        { id: '1', name: 'iPhone 15 Pro', category: 'Electronics', price: 999 },
-        { id: '2', name: 'Groceries / Продукты', category: 'Food', price: 45 },
-        { id: '3', name: 'Internet Subscription / Интернет', category: 'Utilities', price: 30 }
-      ];
-      this.saveItems();
+      this.loadDefaultItems();
     }
+  }
+
+  loadDefaultItems() {
+    this.items = [
+      { id: '1', name: 'iPhone 15 Pro', category: 'Electronics', price: 999 },
+      { id: '2', name: 'Groceries / Продукты', category: 'Food', price: 45 },
+      { id: '3', name: 'Internet Subscription / Интернет', category: 'Utilities', price: 30 }
+    ];
+    this.saveItems();
   }
 
   saveItems() {
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.items));
     this.cdRef.detectChanges();
+  }
+
+  // Load and save Quick Memo
+  loadMemo() {
+    const savedMemo = localStorage.getItem(this.MEMO_STORAGE_KEY);
+    if (savedMemo) {
+      this.memoText = savedMemo;
+    }
+  }
+
+  saveMemo() {
+    localStorage.setItem(this.MEMO_STORAGE_KEY, this.memoText);
+  }
+
+  clearMemo() {
+    this.memoText = "";
+    localStorage.removeItem(this.MEMO_STORAGE_KEY);
+    this.translate.get('TABLE_LIST.MEMO_CLEARED').subscribe(async (msg: string) => {
+      this.showToast(msg || 'Текст заметки удален!', 'medium');
+    });
   }
 
   async addItem() {
@@ -96,11 +125,50 @@ export class TableListComponent implements OnInit {
     this.price = null;
   }
 
-  getTotalPrice(): number {
-    return this.items.reduce((sum, item) => sum + item.price, 0);
+  // Search filter implementation
+  getFilteredItems(): TableItem[] {
+    if (!this.searchQuery || this.searchQuery.trim() === "") {
+      return this.items;
+    }
+    const query = this.searchQuery.toLowerCase().trim();
+    return this.items.filter(item => 
+      item.name.toLowerCase().includes(query) || 
+      item.category.toLowerCase().includes(query)
+    );
   }
 
-  async showToast(message: string, color: 'success' | 'warning' | 'danger') {
+  // Clear search field
+  clearSearch() {
+    this.searchQuery = "";
+  }
+
+  // Generate mock data helper
+  generateSampleData() {
+    const samples: TableItem[] = [
+      { id: 's1', name: 'MacBook Air M3', category: 'Electronics', price: 1299 },
+      { id: 's2', name: 'Pizza Party / Пицца', category: 'Food', price: 25 },
+      { id: 's3', name: 'Car Wash / Мойка', category: 'Services', price: 15 },
+      { id: 's4', name: 'Electricity / Свет', category: 'Utilities', price: 70 },
+      { id: 's5', name: 'Movie Ticket / Кино', category: 'Other', price: 10 }
+    ];
+    this.items = [...this.items, ...samples];
+    this.saveItems();
+    this.translate.get('TABLE_LIST.SAMPLES_GENERATED').subscribe(async (msg: string) => {
+      this.showToast(msg || 'Демо-данные добавлены!', 'success');
+    });
+  }
+
+  // Clear all items helper
+  clearAllItems() {
+    this.items = [];
+    this.saveItems();
+  }
+
+  getTotalPrice(): number {
+    return this.getFilteredItems().reduce((sum, item) => sum + item.price, 0);
+  }
+
+  async showToast(message: string, color: 'success' | 'warning' | 'danger' | 'medium') {
     const toast = await this.toastController.create({
       message,
       duration: 2000,

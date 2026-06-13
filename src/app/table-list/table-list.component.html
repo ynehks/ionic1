@@ -10,7 +10,7 @@
     <p>{{ 'TABLE_LIST.SUBTITLE' | translate }}</p>
   </div>
 
-  <!-- Form row to add/clear -->
+  <!-- Form row to add items / clear inputs -->
   <ion-card class="glass-card form-card">
     <ion-card-content>
       <ion-grid>
@@ -59,8 +59,38 @@
     </ion-card-content>
   </ion-card>
 
-  <!-- Interactive 3-column table -->
+  <!-- Interactive 3-column table container -->
   <ion-card class="glass-card data-card">
+    <ion-card-header class="table-header-toolbar">
+      <ion-grid class="no-padding">
+        <ion-row class="ion-align-items-center ion-justify-content-between">
+          <!-- Search field with clear button -->
+          <ion-col size="12" size-md="6">
+            <div class="search-container">
+              <ion-input [(ngModel)]="searchQuery" placeholder="{{ 'TABLE_LIST.SEARCH_PLACEHOLDER' | translate }}" class="search-input">
+                <ion-icon slot="start" name="search-outline" class="search-icon"></ion-icon>
+              </ion-input>
+              <ion-button *ngIf="searchQuery" fill="clear" color="medium" (click)="clearSearch()" class="clear-search-btn">
+                <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </ion-col>
+
+          <!-- Mock Data controls -->
+          <ion-col size="12" size-md="6" class="text-right extra-buttons-col">
+            <ion-button fill="clear" color="secondary" (click)="generateSampleData()" class="extra-action-btn">
+              <ion-icon slot="start" name="sparkles-outline"></ion-icon>
+              {{ 'TABLE_LIST.GEN_SAMPLES' | translate }}
+            </ion-button>
+            <ion-button fill="clear" color="danger" (click)="clearAllItems()" *ngIf="items.length > 0" class="extra-action-btn">
+              <ion-icon slot="start" name="trash-outline"></ion-icon>
+              {{ 'TABLE_LIST.CLEAR_ALL' | translate }}
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-header>
+
     <ion-card-content class="no-padding">
       <div class="table-responsive">
         <table class="modern-table">
@@ -73,7 +103,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let item of items" class="table-row-animate">
+            <tr *ngFor="let item of getFilteredItems()" class="table-row-animate">
               <td class="font-semibold">{{ item.name }}</td>
               <td>
                 <span class="category-badge" [ngClass]="item.category.toLowerCase()">
@@ -87,7 +117,7 @@
                 </ion-button>
               </td>
             </tr>
-            <tr *ngIf="items.length === 0">
+            <tr *ngIf="getFilteredItems().length === 0">
               <td colspan="4" class="empty-state text-center">
                 <ion-icon name="file-tray-outline" class="empty-icon"></ion-icon>
                 <p>{{ 'TABLE_LIST.NO_DATA' | translate }}</p>
@@ -98,12 +128,12 @@
       </div>
 
       <!-- Footer calculations / Stats -->
-      <div class="table-summary-footer" *ngIf="items.length > 0">
+      <div class="table-summary-footer" *ngIf="getFilteredItems().length > 0">
         <ion-grid>
           <ion-row class="ion-justify-content-between ion-align-items-center">
             <ion-col size="auto" class="footer-stat">
               <span class="label">{{ 'TABLE_LIST.TOTAL_ITEMS' | translate }}:</span>
-              <span class="value">{{ items.length }}</span>
+              <span class="value">{{ getFilteredItems().length }}</span>
             </ion-col>
             <ion-col size="auto" class="footer-stat text-right">
               <span class="label">{{ 'TABLE_LIST.TOTAL_SUM' | translate }}:</span>
@@ -112,6 +142,30 @@
           </ion-row>
         </ion-grid>
       </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Quick Memo Section (Text input field + delete/clear button) -->
+  <ion-card class="glass-card memo-card">
+    <ion-card-content>
+      <ion-grid class="no-padding">
+        <ion-row class="ion-align-items-center memo-row">
+          <!-- Text input field (строчка) -->
+          <ion-col size="12" size-md="9">
+            <ion-item lines="none" class="custom-input-item memo-input-item">
+              <ion-label position="stacked">{{ 'TABLE_LIST.MEMO_TITLE' | translate }}</ion-label>
+              <ion-input type="text" [(ngModel)]="memoText" (ngModelChange)="saveMemo()" placeholder="{{ 'TABLE_LIST.MEMO_PLACEHOLDER' | translate }}"></ion-input>
+            </ion-item>
+          </ion-col>
+          <!-- Delete text button -->
+          <ion-col size="12" size-md="3" class="button-group memo-btn-group">
+            <ion-button color="danger" fill="outline" expand="block" (click)="clearMemo()" class="action-btn clear-memo-btn" [disabled]="!memoText">
+              <ion-icon slot="start" name="trash-outline"></ion-icon>
+              {{ 'TABLE_LIST.MEMO_DELETE_BTN' | translate }}
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
     </ion-card-content>
   </ion-card>
 </ion-content>

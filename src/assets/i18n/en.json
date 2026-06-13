@@ -264,11 +264,19 @@
     "ENTER_PRICE": "Enter price",
     "EMPTY_WARNING": "Please fill out all form fields correctly!",
     "ADDED_SUCCESS": "Item added successfully!",
-    "NO_DATA": "List is empty. Use the form above to add items.",
+    "NO_DATA": "List is empty or no matches found.",
     "CAT_ELECTRONICS": "Electronics",
     "CAT_FOOD": "Food & Grocery",
     "CAT_SERVICES": "Services",
     "CAT_UTILITIES": "Utilities",
-    "CAT_OTHER": "Other"
+    "CAT_OTHER": "Other",
+    "SEARCH_PLACEHOLDER": "Search by name or category...",
+    "GEN_SAMPLES": "Generate Demo",
+    "CLEAR_ALL": "Clear All",
+    "MEMO_TITLE": "Quick Memo",
+    "MEMO_PLACEHOLDER": "Type your quick memo here (auto-saves)...",
+    "MEMO_DELETE_BTN": "Delete Text",
+    "MEMO_CLEARED": "Memo text deleted successfully!",
+    "SAMPLES_GENERATED": "5 sample items added successfully!"
   }
 }
