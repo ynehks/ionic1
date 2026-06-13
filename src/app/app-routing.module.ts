@@ -34,7 +34,6 @@ import { GazonComponent } from './gazon/gazon.component';
 import { WaterTrackerComponent } from './water-tracker/water-tracker.component';
 import { FaceDetectorComponent } from './face-detect/face-detector.component';  // ИСПРАВЛЕНО
 import { SpeedometerComponent } from './speedometer/speedometer.component';
-import { TimerComponent } from './timer/timer.component';
 import { TableListComponent } from './table-list/table-list.component';
 const routes: Routes = [
   {
@@ -219,8 +218,8 @@ const routes: Routes = [
     component: FashionDetailComponent
   },
   {
-    path: "timer",
-    component: TimerComponent
+    path: 'timer',
+    loadChildren: () => import('./timer/timer.module').then(m => m.TimerModule)
   },
   {
     path: 'speedometer',
