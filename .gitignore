@@ -1,6 +1,6 @@
 # Specifies intentionally untracked files to ignore when using Git
 # http://git-scm.com/docs/gitignore
-/android
+
 *~
 *.sw[mnpcod]
 .tmp
@@ -57,6 +57,8 @@ yarn-error.log
 /.angular
 /.angular/cache
 .sass-cache/
+/.nx
+/.nx/cache
 /connect.lock
 /coverage
 /libpeerconnection.log
@@ -66,7 +68,3 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
-.firebase
-.github/workflows/firebase-hosting-pull-request.yml
-.venv
-site

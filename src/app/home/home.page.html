@@ -1,0 +1,188 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>
+      Учет Расходов (Таблица и Форма)
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding home-content">
+  <div class="header-container ion-text-center">
+    <h2>Интерактивная Таблица и Ввод Данных</h2>
+    <p>Заполняйте форму, фильтруйте таблицу и управляйте списком расходов в реальном времени.</p>
+  </div>
+
+  <!-- Форма добавления записей -->
+  <ion-card class="glass-card form-card">
+    <ion-card-header>
+      <ion-card-title>Новая запись</ion-card-title>
+      <ion-card-subtitle>Заполните форму ниже для добавления в таблицу</ion-card-subtitle>
+    </ion-card-header>
+    
+    <ion-card-content>
+      <ion-grid>
+        <ion-row class="ion-align-items-center form-row">
+          <!-- Наименование -->
+          <ion-col size="12" size-md="4" class="form-col">
+            <ion-item lines="none" class="custom-input-item">
+              <ion-label position="stacked">Наименование</ion-label>
+              <ion-input type="text" [(ngModel)]="name" placeholder="Например: Смартфон"></ion-input>
+            </ion-item>
+          </ion-col>
+
+          <!-- Категория -->
+          <ion-col size="12" size-md="3" class="form-col">
+            <ion-item lines="none" class="custom-input-item">
+              <ion-label position="stacked">Категория</ion-label>
+              <ion-select [(ngModel)]="category" placeholder="Выберите категорию" okText="Сохранить" cancelText="Отмена">
+                <ion-select-option *ngFor="let cat of categories" [value]="cat">
+                  {{ cat }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+
+          <!-- Сумма -->
+          <ion-col size="12" size-md="2" class="form-col">
+            <ion-item lines="none" class="custom-input-item">
+              <ion-label position="stacked">Сумма ($)</ion-label>
+              <ion-input type="number" [(ngModel)]="price" min="0" placeholder="0.00"></ion-input>
+            </ion-item>
+          </ion-col>
+
+          <!-- Кнопки формы -->
+          <ion-col size="12" size-md="3" class="form-col button-group">
+            <ion-button color="success" expand="block" (click)="addItem()" class="action-btn add-btn">
+              <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+              Добавить
+            </ion-button>
+            <ion-button color="medium" fill="outline" expand="block" (click)="clearForm()" class="action-btn clear-btn">
+              <ion-icon slot="start" name="brush-outline"></ion-icon>
+              Очистить
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Интерактивная таблица -->
+  <ion-card class="glass-card data-card">
+    <ion-card-header class="table-header-toolbar">
+      <ion-grid class="no-padding">
+        <ion-row class="ion-align-items-center ion-justify-content-between">
+          <!-- Поисковый фильтр -->
+          <ion-col size="12" size-md="6">
+            <div class="search-container">
+              <ion-input [(ngModel)]="searchQuery" placeholder="Поиск по названию или категории..." class="search-input">
+                <ion-icon slot="start" name="search-outline" class="search-icon"></ion-icon>
+              </ion-input>
+              <ion-button *ngIf="searchQuery" fill="clear" color="medium" (click)="clearSearch()" class="clear-search-btn">
+                <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </ion-col>
+
+          <!-- Кнопки управления данными -->
+          <ion-col size="12" size-md="6" class="text-right extra-buttons-col">
+            <ion-button fill="clear" color="secondary" (click)="generateSampleData()" class="extra-action-btn">
+              <ion-icon slot="start" name="sparkles-outline"></ion-icon>
+              Демо-данные
+            </ion-button>
+            <ion-button fill="clear" color="danger" (click)="clearTable()" *ngIf="items.length > 0" class="extra-action-btn">
+              <ion-icon slot="start" name="trash-outline"></ion-icon>
+              Очистить всё
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-header>
+
+    <ion-card-content class="no-padding">
+      <div class="table-responsive">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>Наименование</th>
+              <th>Категория</th>
+              <th class="text-right">Сумма</th>
+              <th class="text-center">Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of getFilteredItems()" class="table-row-animate">
+              <td class="font-semibold">{{ item.name }}</td>
+              <td>
+                <span class="category-badge" [ngClass]="{
+                  'electronics': item.category === 'Электроника',
+                  'food': item.category === 'Продукты',
+                  'services': item.category === 'Услуги',
+                  'utilities': item.category === 'Коммунальные',
+                  'other': item.category === 'Другое'
+                }">
+                  {{ item.category }}
+                </span>
+              </td>
+              <td class="text-right font-mono price-val">${{ item.price | number:'1.2-2' }}</td>
+              <td class="text-center">
+                <ion-button fill="clear" color="danger" (click)="deleteItem(item.id)" class="delete-icon-btn">
+                  <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                </ion-button>
+              </td>
+            </tr>
+            <tr *ngIf="getFilteredItems().length === 0">
+              <td colspan="4" class="empty-state text-center">
+                <ion-icon name="file-tray-outline" class="empty-icon"></ion-icon>
+                <p>Список пуст или ничего не найдено.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Итоги -->
+      <div class="table-summary-footer" *ngIf="getFilteredItems().length > 0">
+        <ion-grid>
+          <ion-row class="ion-justify-content-between ion-align-items-center">
+            <ion-col size="auto" class="footer-stat">
+              <span class="label">Всего позиций:</span>
+              <span class="value">{{ getFilteredItems().length }}</span>
+            </ion-col>
+            <ion-col size="auto" class="footer-stat text-right">
+              <span class="label">Итоговая сумма:</span>
+              <span class="value total-price">${{ getTotalPrice() | number:'1.2-2' }}</span>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Быстрая заметка (Memo строка ввода + кнопка удаления текста) -->
+  <ion-card class="glass-card memo-card">
+    <ion-card-header>
+      <ion-card-title>Быстрая заметка (Memo)</ion-card-title>
+      <ion-card-subtitle>Введите любой текст, он сохранится автоматически</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-grid class="no-padding">
+        <ion-row class="ion-align-items-center memo-row">
+          <!-- Поле ввода (строчка) -->
+          <ion-col size="12" size-md="9" class="form-col">
+            <ion-item lines="none" class="custom-input-item memo-input-item">
+              <ion-label position="stacked">Текст заметки</ion-label>
+              <ion-input type="text" [(ngModel)]="memoText" (ngModelChange)="saveMemo()" placeholder="Введите здесь любой текст..."></ion-input>
+            </ion-item>
+          </ion-col>
+          <!-- Кнопка очистки текста -->
+          <ion-col size="12" size-md="3" class="form-col button-group memo-btn-group">
+            <ion-button color="danger" fill="outline" expand="block" (click)="clearMemo()" class="action-btn clear-memo-btn" [disabled]="!memoText">
+              <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+              Очистить текст
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
+</ion-content>
