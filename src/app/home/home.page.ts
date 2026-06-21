@@ -15,21 +15,19 @@ interface TableItem {
   standalone: false,
 })
 export class HomePage implements OnInit {
-  // Данные таблицы
   items: TableItem[] = [];
 
-  // Поля ввода формы добавления
   name: string = "";
   category: string = "";
   price: number | null = null;
 
-  // Текст быстрой заметки
   memoText: string = "";
-
-  // Поисковый запрос для фильтрации
   searchQuery: string = "";
 
-  // Список категорий для выбора
+  regEmail: string = "";
+  regPassword: string = "";
+  regConfirm: string = "";
+
   categories: string[] = ['Электроника', 'Продукты', 'Услуги', 'Коммунальные', 'Другое'];
 
   private readonly ITEMS_STORAGE_KEY = 'ionic_home_table_items';
@@ -45,7 +43,6 @@ export class HomePage implements OnInit {
     this.loadMemo();
   }
 
-  // Загрузка и сохранение списка позиций
   loadItems() {
     const saved = localStorage.getItem(this.ITEMS_STORAGE_KEY);
     if (saved) {
@@ -69,7 +66,6 @@ export class HomePage implements OnInit {
     this.cdRef.detectChanges();
   }
 
-  // Загрузка, сохранение и очистка быстрой заметки
   loadMemo() {
     const savedMemo = localStorage.getItem(this.MEMO_STORAGE_KEY);
     if (savedMemo) {
@@ -87,7 +83,6 @@ export class HomePage implements OnInit {
     this.showToast('Текст заметки очищен', 'medium');
   }
 
-  // Добавление новой записи
   async addItem() {
     if (!this.name || this.name.trim() === "" || !this.category || this.price === null || this.price === undefined || this.price < 0) {
       this.showToast('Пожалуйста, заполните все поля формы корректно!', 'warning');
@@ -107,14 +102,12 @@ export class HomePage implements OnInit {
     this.showToast('Запись успешно добавлена!', 'success');
   }
 
-  // Удаление отдельной строки
   deleteItem(id: string) {
     this.items = this.items.filter(item => item.id !== id);
     this.saveItems();
     this.showToast('Запись удалена', 'danger');
   }
 
-  // Очистка формы
   clearForm() {
     this.name = "";
     this.category = "";
@@ -122,7 +115,6 @@ export class HomePage implements OnInit {
     this.showToast('Форма очищена', 'medium');
   }
 
-  // Фильтрация данных по поисковому запросу
   getFilteredItems(): TableItem[] {
     if (!this.searchQuery || this.searchQuery.trim() === "") {
       return this.items;
@@ -134,12 +126,10 @@ export class HomePage implements OnInit {
     );
   }
 
-  // Очистить строку поиска
   clearSearch() {
     this.searchQuery = "";
   }
 
-  // Заполнение демо-данными
   generateSampleData() {
     const samples: TableItem[] = [
       { id: 's1', name: 'Ноутбук MacBook Air', category: 'Электроника', price: 1299 },
@@ -153,16 +143,40 @@ export class HomePage implements OnInit {
     this.showToast('Демо-данные успешно добавлены!', 'success');
   }
 
-  // Удалить всю таблицу
   clearTable() {
     this.items = [];
     this.saveItems();
     this.showToast('Все записи удалены из таблицы', 'danger');
   }
 
-  // Подсчет итоговой суммы
   getTotalPrice(): number {
     return this.getFilteredItems().reduce((sum, item) => sum + item.price, 0);
+  }
+
+  async submitRegistration() {
+    if (!this.regEmail || this.regEmail.trim() === "" || !this.regPassword || !this.regConfirm) {
+      this.showToast('Пожалуйста, заполните все поля регистрации!', 'warning');
+      return;
+    }
+    if (this.regPassword !== this.regConfirm) {
+      this.showToast('Пароли не совпадают!', 'danger');
+      return;
+    }
+    this.showToast('Регистрация успешна!', 'success');
+    this.clearRegistrationFormWithoutToast();
+  }
+
+  clearRegistrationForm() {
+    this.regEmail = "";
+    this.regPassword = "";
+    this.regConfirm = "";
+    this.showToast('Форма регистрации очищена', 'medium');
+  }
+
+  clearRegistrationFormWithoutToast() {
+    this.regEmail = "";
+    this.regPassword = "";
+    this.regConfirm = "";
   }
 
   async showToast(message: string, color: 'success' | 'warning' | 'danger' | 'medium') {
